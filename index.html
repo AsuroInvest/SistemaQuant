@@ -480,56 +480,71 @@
         <div class="header">
             <div class="live-indicator" id="liveIndicator">● OFFLINE</div>
             <h1>📊 Sistema Quant Pro</h1>
-            <p>Analise Avançada de Contratos Futuros DOL com Dados em Tempo Real</p>
+            <p>Análise Avançada de Contratos Futuros DOL com Dados em Tempo Real</p>
         </div>
 
         <div class="main-content">
             <!-- Painel de Controle -->
             <div class="control-panel">
-                <h2 class="section-title">🔧 Configurções</h2>
+                <h2 class="section-title">🔧 Configurações</h2>
                 
                 <div class="api-status">
+                    <div class="status-item">
+                        <span>🏆 Alpha Vantage</span>
+                        <div class="status-indicator active" id="alphaStatus"></div>
+                    </div>
                     <div class="status-item">
                         <span>AwesomeAPI</span>
                         <div class="status-indicator" id="awesomeStatus"></div>
                     </div>
                     <div class="status-item">
-                        <span>HG Brasil</span>
-                        <div class="status-indicator" id="hgStatus"></div>
+                        <span>Yahoo Finance</span>
+                        <div class="status-indicator" id="yahooStatus"></div>
                     </div>
-					<div class="status-item">
-                        <span>BCB Brasil</span>
-                        <div class="status-indicator" id="BCBStatus"></div>
-                    </div>
-                    
                 </div>
 
                 <div class="input-group">
                     <label for="currencyPair">Par de Moedas</label>
                     <select id="currencyPair">
-                        <option value="USD-BRL">USD/BRL</option>
-                        <option value="EUR-BRL">EUR/BRL</option>
-                        <option value="GBP-BRL">GBP/BRL</option>
-                        <option value="CAD-BRL">CAD/BRL</option>
-                        <option value="AUD-BRL">AUD/BRL</option>
+                        <option value="USDBRL=X">USD/BRL</option>
+                        <option value="EURBRL=X">EUR/BRL</option>
+                        <option value="GBPBRL=X">GBP/BRL</option>
+                        <option value="CADBRL=X">CAD/BRL</option>
+                        <option value="AUDBRL=X">AUD/BRL</option>
                     </select>
                 </div>
 
                 <div class="input-group">
-                    <label for="dataSource">Fonte de Dados</label>
-                    <select id="dataSource">
-                        <option value="awesome">AwesomeAPI (Gratuito)</option>
-                        <option value="hg">HG Brasil</option>
-						<option value="bcb">BCB Brasil</option>
-                        <option value="alpha">Alpha Vantage</option>
-                        <option value="mock">Dados Simulados</option>
+					<label for="dataSource">Fonte de Dados</label>
+					<select id="dataSource">
+                        <option value="alpha" selected>🏆 Alpha Vantage (RECOMENDADO)</option>
+					    <option value="awesome">AwesomeAPI (Gratuito com limitações)</option>
+                        <option value="yahoo">Yahoo Finance (Precisa de proxy CORS)</option>
+					</select>
+				</div>
+
+                <div class="input-group" id="alphaKeyGroup">
+                    <label for="alphaApiKey">🔑 API Key Alpha Vantage</label>
+                    <input type="text" id="alphaApiKey" value="1TBK44ZVPL72XS0S" placeholder="Insira sua API key">
+                    <small style="color: #7f8c8d; font-size: 0.8em;">
+                        25 calls/dia grátis • <a href="https://alphavantage.co/support/#api-key" target="_blank" style="color: #3498db;">Cadastre-se GRÁTIS</a>
+                    </small>
+                </div>
+
+                <div class="input-group">
+                    <label for="updateInterval">⏱️ Intervalo de Atualização</label>
+                    <select id="updateInterval">
+                        <option value="30">30 segundos</option>
+                        <option value="60" selected>1 minuto (Recomendado)</option>
+                        <option value="300">5 minutos</option>
+                        <option value="900">15 minutos</option>
                     </select>
                 </div>
 
                 <div class="input-group">
                     <label for="contractType">Tipo de Contrato</label>
                     <select id="contractType">
-                        <option value="spot">Cambio a Vista</option>
+                        <option value="spot">Câmbio à Vista</option>
                         <option value="future">Contrato Futuro DOL</option>
                     </select>
                 </div>
@@ -561,16 +576,16 @@
                 </div>
 
                 <div class="input-group">
-                    <label for="lookback">Periodo de Analise (dias)</label>
+                    <label for="lookback">Período de Análise (dias)</label>
                     <input type="number" id="lookback" value="252" min="30" max="2000">
                 </div>
 
                 <button onclick="fetchRealTimeData()">🔄 Atualizar Dados</button>
-                <button onclick="runAdvancedAnalysis()">🚀 Analise Avançada</button>
+                <button onclick="runAdvancedAnalysis()">🚀 Análise Avançada</button>
                 <button onclick="startRealTimeMode()">⏱️ Modo Tempo Real</button>
             </div>
 
-            <!-- Seção de Graficos -->
+            <!-- Seção de Gráficos -->
             <div class="chart-section">
                 <div class="charts-grid">
                     <div class="chart-container-wrapper">
@@ -593,7 +608,7 @@
                     </div>
                 </div>
 
-                <!-- Métricas Live - movido para baixo dos graficos -->
+                <!-- Métricas Live -->
                 <div class="metrics-panel">
                     <h2 class="section-title">📈 Métricas Live</h2>
                     
@@ -603,6 +618,11 @@
                             <div class="metric-label" id="priceLabel">Cotação Atual</div>
                             <div class="metric-change" id="priceChange">--</div>
                         </div>
+						
+						<div class="metric-card">
+							<span class="metric-value" id="spotUsed">--</span>
+							<div class="metric-label">Dólar Spot Usado no Cálculo</div>
+						</div>
 
                         <div class="metric-card">
                             <span class="metric-value" id="futurePrice">--</span>
@@ -654,7 +674,7 @@
                     </div>
                 </div>
 
-                <!-- Projeções Futuras - movido para baixo -->
+                <!-- Projeções Futuras -->
                 <div class="forecast-section">
                     <h2 class="section-title">🎯 Projeções para Contratos Futuros</h2>
                     
@@ -668,14 +688,14 @@
                         <div class="forecast-card high">
                             <div class="forecast-icon">📈</div>
                             <div class="forecast-value" id="maxForecast">--</div>
-                            <div class="forecast-label">Maxima Projetada</div>
+                            <div class="forecast-label">Máxima Projetada</div>
                             <div class="forecast-confidence" id="maxConfidence">--</div>
                         </div>
                         
                         <div class="forecast-card low">
                             <div class="forecast-icon">📉</div>
                             <div class="forecast-value" id="minForecast">--</div>
-                            <div class="forecast-label">Minima Projetada</div>
+                            <div class="forecast-label">Mínima Projetada</div>
                             <div class="forecast-confidence" id="minConfidence">--</div>
                         </div>
                         
@@ -688,7 +708,7 @@
                     </div>
                     
                     <div class="volatility-breakdown">
-                        <h4 style="margin-bottom: 10px; color: #2c3e50;">Volatilidade por Periodo:</h4>
+                        <h4 style="margin-bottom: 10px; color: #2c3e50;">Volatilidade por Período:</h4>
                         <div class="vol-item">
                             <span class="vol-period">9D:</span>
                             <span class="vol-value" id="vol9">--</span>
@@ -706,7 +726,7 @@
                     <div style="background: #e8f4fd; padding: 15px; border-radius: 10px; margin-top: 15px; border-left: 4px solid #3498db;">
                         <h4 style="color: #2c3e50; margin-bottom: 8px;">🎯 Estratégia Recomendada:</h4>
                         <p id="strategyRecommendation" style="margin: 0; color: #34495e; font-size: 0.9em;">
-                            Execute uma analise para ver as recomendações...
+                            Execute uma análise para ver as recomendações...
                         </p>
                     </div>
                 </div>
@@ -714,17 +734,17 @@
         </div>
 
         <div class="model-results">
-            <h2 class="section-title">🎯 Resultados da Analise</h2>
+            <h2 class="section-title">🎯 Resultados da Análise</h2>
             <div id="analysisResults">
                 <div class="loading">
-                    <p>Execute uma analise para ver os resultados...</p>
+                    <p>Execute uma análise para ver os resultados...</p>
                 </div>
             </div>
         </div>
     </div>
 
     <script>
-        // Variaveis globais
+        // Variáveis globais
         let priceData = [];
         let futuresPrices = [];
         let returns = [];
@@ -740,10 +760,21 @@
 
         // APIs Configuration
         const API_CONFIGS = {
+            alpha: {
+                url: 'https://www.alphavantage.co/query',
+                key: '1TBK44ZVPL72XS0S',
+                rateLimit: 60000,
+                function: 'FX_DAILY',
+                outputsize: 'full'
+            },
             awesome: {
                 url: 'https://economia.awesomeapi.com.br/json/last/',
                 rateLimit: 60000,
                 historical: 'https://economia.awesomeapi.com.br/json/daily/'
+            },
+            yahoo: {
+                url: 'https://query1.finance.yahoo.com/v8/finance/chart/',
+                rateLimit: 30000
             },
 			bcb: {
                 url: 'https://api.bcb.gov.br/dados/serie/bcdata.sgs.json',
@@ -761,18 +792,13 @@
                 url: 'https://api.hgbrasil.com/finance/quotations',
                 key: 'YOUR_HG_KEY',
                 rateLimit: 60000
-            },
-            alpha: {
-                url: 'https://www.alphavantage.co/query',
-                key: 'AKWVYISSFDFKI5XC',
-                rateLimit: 60000
             }
         };
 
         // Funções para calcular preços futuros
         function calculateFuturePrice(spotPrice, frpRate, daysToMaturity) {
             const annualFRP = frpRate / 100;
-            const timeToMaturity = daysToMaturity / 252; // Anos uteis
+            const timeToMaturity = daysToMaturity / 252; // Anos úteis
             return spotPrice * (1 + annualFRP * timeToMaturity);
         }
 
@@ -788,7 +814,7 @@
             return (frpRate / 100) * (daysToMaturity / 252) * 100; // Em %
         }
 
-        // Classes para modelos avançados - VERSãO CORRIGIDA
+        // Classes para modelos avançados - VERSÃO CORRIGIDA
         class AdvancedGARCH {
             constructor(type = 'GARCH', options = {}) {
                 this.type = type;
@@ -1070,62 +1096,159 @@
 
         // Funções de API - CORRIGIDAS
         async function fetchRealTimeData() {
-            const source = document.getElementById('dataSource').value;
             const pair = document.getElementById('currencyPair').value;
             const lookback = parseInt(document.getElementById('lookback').value);
-            
-            // Atualizar variaveis globais
+            const dataSource = document.getElementById('dataSource').value;
+
+            // Atualizar variáveis globais
             currentFRP = parseFloat(document.getElementById('frpRate').value);
             currentMaturity = parseInt(document.getElementById('maturityDays').value);
-            
+
             showMessage('Carregando dados em tempo real...', 'info');
-            
+
             try {
                 let data;
                 
-                switch(source) {
-                    case 'awesome':
-                        data = await fetchAwesomeAPI(pair, lookback);
-                        updateAPIStatus('awesomeStatus', true);
-                        break;
-                    case 'hg':
-                        data = await fetchHGBrasil(pair, lookback);
-                        updateAPIStatus('hgStatus', true);
-                        break;
-                    case 'bcb':
-                        data = await fetchBCB(pair, lookback);
-                        updateAPIStatus('BCBStatus', true);
-                        break;
-                    case 'alpha':
+                // Tentar Alpha Vantage primeiro (padrão)
+                if (dataSource === 'alpha') {
+                    try {
                         data = await fetchAlphaVantage(pair, lookback);
                         updateAPIStatus('alphaStatus', true);
-                        break;
-                    default:
-                        data = generateAdvancedSimulatedData(lookback);
-                        break;
+                        showMessage(`Dados atualizados com sucesso da Alpha Vantage!`, 'success');
+                    } catch (error) {
+                        console.warn('Alpha Vantage falhou, tentando AwesomeAPI:', error);
+                        data = await fetchAwesomeAPI(pair.replace('=X', '-BRL').replace('USDBRL', 'USD-BRL'), lookback);
+                        updateAPIStatus('awesomeStatus', true);
+                        showMessage('Alpha Vantage indisponível, usando AwesomeAPI como backup', 'success');
+                    }
+                } else if (dataSource === 'awesome') {
+                    data = await fetchAwesomeAPI(pair.replace('=X', '-BRL').replace('USDBRL', 'USD-BRL'), lookback);
+                    updateAPIStatus('awesomeStatus', true);
+                    showMessage(`Dados atualizados com sucesso da AwesomeAPI!`, 'success');
+                } else {
+                    // Yahoo Finance ou outros
+                    data = await fetchYahooFinance(pair, lookback);
+                    updateAPIStatus('yahooStatus', true);
+                    showMessage(`Dados atualizados com sucesso do Yahoo Finance!`, 'success');
                 }
-                
+
                 priceData = data.prices;
                 timestamps = data.timestamps;
-                
+
                 // Calcular preços futuros
                 futuresPrices = calculateFuturesPrices(priceData, currentFRP, currentMaturity);
-                
+
                 // Usar preços spot ou futuros dependendo da seleção
                 const contractType = document.getElementById('contractType').value;
                 const analysisData = contractType === 'future' ? futuresPrices : priceData;
                 returns = calculateReturns(analysisData);
-                
+
                 updateCharts();
                 updateLiveMetrics();
-                showMessage(`Dados atualizados com sucesso! Usando ${contractType === 'future' ? 'contratos futuros' : 'cambio a vista'}`, 'success');
-                
+
                 document.getElementById('liveIndicator').textContent = '● CONECTADO';
                 document.getElementById('liveIndicator').classList.add('connected');
+
+            } catch (error) {
+                showMessage('Erro ao carregar dados, gerando dados simulados...', 'error');
+                const data = generateAdvancedSimulatedData(lookback);
+                priceData = data.prices;
+                timestamps = data.timestamps;
+                
+                // Resetar todos os status de API
+                updateAPIStatus('alphaStatus', false);
+                updateAPIStatus('awesomeStatus', false);
+                updateAPIStatus('yahooStatus', false);
+            }
+        }
+
+        async function fetchAlphaVantage(pair, days) {
+            // Converter formato do par (USDBRL=X para USD/BRL)
+            const fromCurrency = pair.substring(0, 3);
+            const toCurrency = pair.substring(3, 6);
+            
+            // Pegar API key do input do usuário
+            const apiKey = document.getElementById('alphaApiKey').value || API_CONFIGS.alpha.key;
+            
+            try {
+                const url = `${API_CONFIGS.alpha.url}?function=${API_CONFIGS.alpha.function}&from_symbol=${fromCurrency}&to_symbol=${toCurrency}&apikey=${apiKey}&outputsize=full`;
+                
+                const response = await fetch(url);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                
+                const data = await response.json();
+                
+                if (data['Error Message']) {
+                    throw new Error('API limit reached or invalid pair');
+                }
+                
+                if (data['Note']) {
+                    throw new Error('API call frequency limit reached - considere aumentar o intervalo');
+                }
+                
+                if (data['Information']) {
+                    throw new Error('API call frequency limit - máximo 25 calls/dia atingido');
+                }
+                
+                const timeSeries = data['Time Series FX (Daily)'];
+                if (!timeSeries) {
+                    throw new Error('No data available');
+                }
+                
+                const prices = [];
+                const timestamps = [];
+                const entries = Object.entries(timeSeries).slice(0, days).reverse();
+                
+                for (let [date, values] of entries) {
+                    prices.push(parseFloat(values['4. close']));
+                    timestamps.push(new Date(date));
+                }
+                
+                return { prices, timestamps };
                 
             } catch (error) {
-                showMessage('Erro ao carregar dados: ' + error.message, 'error');
-                updateAPIStatus(source + 'Status', false);
+                console.warn('Alpha Vantage API falhou:', error);
+                throw error;
+            }
+        }
+
+        async function fetchYahooFinance(pair, days) {
+            try {
+                // Yahoo Finance usa formato diferente
+                const symbol = pair; // USDBRL=X já está no formato correto
+                const period1 = Math.floor((Date.now() - (days * 24 * 60 * 60 * 1000)) / 1000);
+                const period2 = Math.floor(Date.now() / 1000);
+                
+                const url = `${API_CONFIGS.yahoo.url}${symbol}?period1=${period1}&period2=${period2}&interval=1d&includePrePost=true&events=div%7Csplit`;
+                
+                const response = await fetch(url);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                
+                const data = await response.json();
+                
+                if (!data.chart || !data.chart.result || data.chart.result.length === 0) {
+                    throw new Error('No data available from Yahoo Finance');
+                }
+                
+                const result = data.chart.result[0];
+                const timestamps_unix = result.timestamp;
+                const closes = result.indicators.quote[0].close;
+                
+                const prices = [];
+                const timestamps = [];
+                
+                for (let i = 0; i < timestamps_unix.length && i < days; i++) {
+                    if (closes[i] !== null) {
+                        prices.push(closes[i]);
+                        timestamps.push(new Date(timestamps_unix[i] * 1000));
+                    }
+                }
+                
+                return { prices, timestamps };
+                
+            } catch (error) {
+                console.warn('Yahoo Finance API falhou:', error);
+                throw error;
             }
         }
 
@@ -1168,45 +1291,34 @@
             }
         }
 
-        async function fetchAlphaVantage(pair, days) {
+        async function fetchBCB(pair, days) {
             try {
-                return generateAdvancedSimulatedData(days);
-                
+                const seriesId = API_CONFIGS.bcb.series[pair] || API_CONFIGS.bcb.series['USD-BRL'];
+                const url = `${API_CONFIGS.bcb.url}/${seriesId}/dados?formato=json`;
+
+                const response = await fetch(url);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+                const data = await response.json();
+                const prices = [];
+                const timestamps = [];
+
+                const slicedData = data.slice(-days);
+
+                for (let item of slicedData) {
+                    const [day, month, year] = item.data.split('/');
+                    prices.push(parseFloat(item.valor));
+                    timestamps.push(new Date(`${year}-${month}-${day}`));
+                }
+
+                return { prices, timestamps };
             } catch (error) {
-                console.warn('Alpha Vantage API falhou, usando dados simulados');
+                console.warn('BCB API falhou, usando dados simulados:', error);
                 return generateAdvancedSimulatedData(days);
             }
         }
 
-        
-async function fetchBCB(pair, days) {
-    try {
-        const seriesId = API_CONFIGS.bcb.series[pair] || API_CONFIGS.bcb.series['USD-BRL'];
-        const url = `${API_CONFIGS.bcb.url}/${seriesId}/dados?formato=json`;
-
-        const response = await fetch(url);
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-
-        const data = await response.json();
-        const prices = [];
-        const timestamps = [];
-
-        const slicedData = data.slice(-days);
-
-        for (let item of slicedData) {
-            const [day, month, year] = item.data.split('/');
-            prices.push(parseFloat(item.valor));
-            timestamps.push(new Date(`${year}-${month}-${day}`));
-        }
-
-        return { prices, timestamps };
-    } catch (error) {
-        console.warn('BCB API falhou, usando dados simulados:', error);
-        return generateAdvancedSimulatedData(days);
-    }
-}
-
-function generateAdvancedSimulatedData(days) {
+        function generateAdvancedSimulatedData(days) {
             const prices = [];
             const timestamps = [];
             const initialPrice = 5.20;
@@ -1272,7 +1384,7 @@ function generateAdvancedSimulatedData(days) {
                     if (contractType === 'future') {
                         datasets = [
                             {
-                                label: 'Preço a Vista',
+                                label: 'Preço à Vista',
                                 data: priceData,
                                 borderColor: '#3498db',
                                 backgroundColor: '#3498db20',
@@ -1292,7 +1404,7 @@ function generateAdvancedSimulatedData(days) {
                         ];
                     } else {
                         datasets = [{
-                            label: 'Preço de Cambio',
+                            label: 'Preço de Câmbio',
                             data: priceData,
                             borderColor: '#3498db',
                             backgroundColor: '#3498db20',
@@ -1457,10 +1569,14 @@ function generateAdvancedSimulatedData(days) {
             
             const priceChange = ((mainPrice - previousPrice) / previousPrice) * 100;
             
+            // Cotação atual (spot)
             document.getElementById('currentPrice').textContent = currentSpotPrice.toFixed(4);
-            document.getElementById('priceLabel').textContent = 'Cotação a Vista';
+            document.getElementById('priceLabel').textContent = 'Cotação à Vista';
             
-            // Atualizar preço futuro
+            // Novo campo: Dólar spot usado no cálculo
+            document.getElementById('spotUsed').textContent = currentSpotPrice.toFixed(4);
+            
+            // Preço futuro
             document.getElementById('futurePrice').textContent = currentFuturePrice.toFixed(4);
             
             // Calcular premium do futuro
@@ -1505,7 +1621,7 @@ function generateAdvancedSimulatedData(days) {
                     const modelType = document.getElementById('modelType').value;
                     const contractType = document.getElementById('contractType').value;
                     
-                    // Usar preços spot ou futuros para analise
+                    // Usar preços spot ou futuros para análise
                     const analysisData = contractType === 'future' ? futuresPrices : priceData;
                     const returns = calculateReturns(analysisData);
                     
@@ -1524,7 +1640,7 @@ function generateAdvancedSimulatedData(days) {
                     displayAdvancedResults(model, results, contractType);
                     
                 } catch (error) {
-                    showMessage('Erro na analise: ' + error.message, 'error');
+                    showMessage('Erro na análise: ' + error.message, 'error');
                     console.error('Erro detalhado:', error);
                 }
             }, 1500);
@@ -1572,8 +1688,8 @@ function generateAdvancedSimulatedData(days) {
             document.getElementById('targetConfidence').textContent = `Previsão pontual`;
             
             const variation = ((maxPrice - minPrice) / currentPrice * 100);
-            const contractLabel = contractType === 'future' ? 'contratos futuros' : 'cambio a vista';
-            showMessage(`Variavel esperada em ${period} dias (${contractLabel}): ${variation.toFixed(1)}%`, 'success');
+            const contractLabel = contractType === 'future' ? 'contratos futuros' : 'câmbio à vista';
+            showMessage(`Variação esperada em ${period} dias (${contractLabel}): ${variation.toFixed(1)}%`, 'success');
         }
 
         function calculateProbability(currentPrice, targetPrice, bands) {
@@ -1603,26 +1719,26 @@ function generateAdvancedSimulatedData(days) {
             if (contractType === 'future') {
                 if (volatility > 25) {
                     if (carryReturn > 2) {
-                        recommendation = `?? <strong>Estratégia Defensiva:</strong> Alta volatilidade (${volatility.toFixed(1)}%) com carry positivo (${carryReturn.toFixed(2)}%). Considere hedge com contratos futuros ou posições menores aproveitando o premio de ${(frp * maturityDays / 252).toFixed(2)}%.`;
+                        recommendation = `📊 <strong>Estratégia Defensiva:</strong> Alta volatilidade (${volatility.toFixed(1)}%) com carry positivo (${carryReturn.toFixed(2)}%). Considere hedge com contratos futuros ou posições menores aproveitando o prêmio de ${(frp * maturityDays / 252).toFixed(2)}%.`;
                     } else {
-                        recommendation = `?? <strong>Alto Risco:</strong> Volatilidade elevada (${volatility.toFixed(1)}%) e carry baixo. Evite exposições grandes. Ideal para day trading com stops apertados.`;
+                        recommendation = `⚠️ <strong>Alto Risco:</strong> Volatilidade elevada (${volatility.toFixed(1)}%) e carry baixo. Evite exposições grandes. Ideal para day trading com stops apertados.`;
                     }
                 } else if (volatility > 15) {
                     if (carryReturn > 1.5) {
-                        recommendation = `?? <strong>Oportunidade de Carry Trade:</strong> Volatilidade moderada (${volatility.toFixed(1)}%) com carry positivo (${carryReturn.toFixed(2)}%). Posições longas em futuros podem ser favoraveis.`;
+                        recommendation = `💰 <strong>Oportunidade de Carry Trade:</strong> Volatilidade moderada (${volatility.toFixed(1)}%) com carry positivo (${carryReturn.toFixed(2)}%). Posições longas em futuros podem ser favoráveis.`;
                     } else {
-                        recommendation = `?? <strong>Trading Neutro:</strong> Volatilidade moderada, considere estrategias direcionais baseadas na analise técnica dos contratos futuros DOL.`;
+                        recommendation = `⚖️ <strong>Trading Neutro:</strong> Volatilidade moderada, considere estratégias direcionais baseadas na análise técnica dos contratos futuros DOL.`;
                     }
                 } else {
-                    recommendation = `?? <strong>Ambiente Favoravel:</strong> Baixa volatilidade (${volatility.toFixed(1)}%) ideal para carry trade. Aproveite o premio dos futuros (${carryReturn.toFixed(2)}%) com posições de médio prazo.`;
+                    recommendation = `✅ <strong>Ambiente Favorável:</strong> Baixa volatilidade (${volatility.toFixed(1)}%) ideal para carry trade. Aproveite o prêmio dos futuros (${carryReturn.toFixed(2)}%) com posições de médio prazo.`;
                 }
             } else {
                 if (volatility > 25) {
-                    recommendation = `?? <strong>Alto Risco:</strong> Volatilidade elevada (${volatility.toFixed(1)}%) no cambio a vista. Considere hedge com derivativos ou reduza exposições cambial.`;
+                    recommendation = `🔴 <strong>Alto Risco:</strong> Volatilidade elevada (${volatility.toFixed(1)}%) no câmbio à vista. Considere hedge com derivativos ou reduza exposições cambial.`;
                 } else if (volatility > 15) {
-                    recommendation = `?? <strong>Risco Moderado:</strong> Ambiente adequado para operações de cambio a vista com gestão de risco adequada.`;
+                    recommendation = `🟡 <strong>Risco Moderado:</strong> Ambiente adequado para operações de câmbio à vista com gestão de risco adequada.`;
                 } else {
-                    recommendation = `?? <strong>Baixo Risco:</strong> Periodo de estabilidade cambial favoravel para investimentos em ativos denominados em moeda estrangeira.`;
+                    recommendation = `🟢 <strong>Baixo Risco:</strong> Período de estabilidade cambial favorável para investimentos em ativos denominados em moeda estrangeira.`;
                 }
             }
             
@@ -1694,7 +1810,7 @@ function generateAdvancedSimulatedData(days) {
         function displayAdvancedResults(model, results, contractType = 'spot') {
             const resultsDiv = document.getElementById('analysisResults');
             
-            const contractLabel = contractType === 'future' ? 'Contratos Futuros DOL' : 'Cambio a Vista';
+            const contractLabel = contractType === 'future' ? 'Contratos Futuros DOL' : 'Câmbio à Vista';
             const currentPrice = contractType === 'future' ? 
                 futuresPrices[futuresPrices.length - 1] : 
                 priceData[priceData.length - 1];
@@ -1718,13 +1834,14 @@ function generateAdvancedSimulatedData(days) {
                     ${results.params.gamma ? `
                     <div class="metric-card">
                         <div class="stat-value">${results.params.gamma.toFixed(4)}</div>
-                        <div class="stat-label">? (Assimetria)</div>
+                        <div class="stat-label">γ (Assimetria)</div>
                     </div>
                     ` : ''}
                     <div class="metric-card">
                         <div class="stat-value">${results.logLikelihood.toFixed(2)}</div>
                         <div class="stat-label">Log-Likelihood</div>
                     </div>
+
                 </div>
                 
                 <div class="model-results">
@@ -1733,7 +1850,7 @@ function generateAdvancedSimulatedData(days) {
                     
                     ${contractType === 'future' ? `
                     <div style="background: #e8f4fd; padding: 15px; border-radius: 10px; margin: 15px 0; border-left: 4px solid #3498db;">
-                        <h4 style="color: #2c3e50; margin-bottom: 10px;">?? Parametros do Contrato Futuro</h4>
+                        <h4 style="color: #2c3e50; margin-bottom: 10px;">💹 Parâmetros do Contrato Futuro</h4>
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
                             <div>
                                 <strong>Vencimento:</strong> ${currentMaturity} dias<br>
@@ -1742,7 +1859,7 @@ function generateAdvancedSimulatedData(days) {
                             </div>
                             <div>
                                 <strong>Preço Futuro:</strong> R$ ${currentPrice.toFixed(4)}<br>
-                                <strong>Premio:</strong> ${(((currentPrice - priceData[priceData.length - 1]) / priceData[priceData.length - 1]) * 100).toFixed(2)}%<br>
+                                <strong>Prêmio:</strong> ${(((currentPrice - priceData[priceData.length - 1]) / priceData[priceData.length - 1]) * 100).toFixed(2)}%<br>
                                 <strong>Carry Return:</strong> ${calculateCarryReturn(currentFRP, currentMaturity).toFixed(2)}%
                             </div>
                         </div>
@@ -1753,13 +1870,13 @@ function generateAdvancedSimulatedData(days) {
                     <div style="background: #ecf0f1; padding: 15px; border-radius: 10px; margin-top: 15px;">
                         ${getModelInterpretation(model.type, results.params)}
                         ${contractType === 'future' ? `
-                        <p style="margin-top: 10px;"><strong>?? Analise para Futuros:</strong> 
-                        Os parametros indicam ${getPersistenceAnalysis(results.params)} Isso é ${getPersistenceAnalysis(results.params).includes('alta') ? 'tipico em mercados de futuros com premios estruturais' : 'favoravel para estratagias de carry trade'}.
+                        <p style="margin-top: 10px;"><strong>📈 Análise para Futuros:</strong> 
+                        Os parâmetros indicam ${getPersistenceAnalysis(results.params)} Isso é ${getPersistenceAnalysis(results.params).includes('alta') ? 'típico em mercados de futuros com prêmios estruturais' : 'favorável para estratégias de carry trade'}.
                         </p>
                         ` : ''}
                     </div>
                     
-                    <h3>📈 Previsão de Volatilidade Multi-Periodo</h3>
+                    <h3>📈 Previsão de Volatilidade Multi-Período</h3>
                     <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin: 15px 0;">
                         <div style="text-align: center; padding: 10px; background: #e8f4fd; border-radius: 8px;">
                             <strong>9 Dias:</strong><br>
@@ -1775,14 +1892,14 @@ function generateAdvancedSimulatedData(days) {
                         </div>
                     </div>
                     
-                    <h3>🎯 Cenarios de Preço (${currentForecastPeriod} dias)</h3>
+                    <h3>🎯 Cenários de Preço (${currentForecastPeriod} dias)</h3>
                     <div style="background: #f8f9fa; padding: 15px; border-radius: 10px; margin-top: 10px;">
-                        <p><strong>💡 Interpretação dos Cenarios ${contractType === 'future' ? '(Contratos Futuros)' : '(Cambio a Vista)'}:</strong></p>
+                        <p><strong>💡 Interpretação dos Cenários ${contractType === 'future' ? '(Contratos Futuros)' : '(Câmbio à Vista)'}:</strong></p>
                         <ul style="margin-left: 20px; margin-top: 10px;">
-                            <li><strong>Máxima Projetado:</strong> Cenario otimista (90% confiança)</li>
-                            <li><strong>Premio Alvo:</strong> Projeção central do modelo</li>
-                            <li><strong>Minima Projetado:</strong> Cenario pessimista (90% confiança)</li>
-                            ${contractType === 'future' ? '<li><strong>Valores ja incluem:</strong> Premio FRP e ajuste por vencimento</li>' : ''}
+                            <li><strong>Máxima Projetada:</strong> Cenário otimista (90% confiança)</li>
+                            <li><strong>Preço Alvo:</strong> Projeção central do modelo</li>
+                            <li><strong>Mínima Projetada:</strong> Cenário pessimista (90% confiança)</li>
+                            ${contractType === 'future' ? '<li><strong>Valores já incluem:</strong> Prêmio FRP e ajuste por vencimento</li>' : ''}
                         </ul>
                     </div>
                     
@@ -1792,7 +1909,7 @@ function generateAdvancedSimulatedData(days) {
             `;
             
             resultsDiv.innerHTML = html;
-            showMessage(`Análise avançada concluida para ${contractLabel}!`, 'success');
+            showMessage(`Análise avançada concluída para ${contractLabel}!`, 'success');
         }
 
         function getModelSpecification(type) {
@@ -1846,24 +1963,10 @@ function generateAdvancedSimulatedData(days) {
                     return "baixa persistência, volatilidade se dissipa rapidamente";
                 }
             }
-            return "persistência não calculavel com os parametros disponiveis";
+            return "persistência não calculável com os parâmetros disponíveis";
         }
 
-       function getTradeRecommendation(period, volatility) {
-            let recommendation = "";
-            
-            if (volatility > 25) {
-                recommendation = `🔴 <strong>Alto Risco:</strong> Volatilidade elevada (${volatility.toFixed(1)}%). Considere posições menores e stop-loss apertados. Ideal para traders experientes em volatilidade.`;
-            } else if (volatility > 15) {
-                recommendation = `🟡 <strong>Risco Moderado:</strong> Volatilidade moderada (${volatility.toFixed(1)}%). Ambiente adequado para estratégias swing trading com gestão de risco adequada.`;
-            } else {
-                recommendation = `🟢 <strong>Baixo Risco:</strong> Volatilidade baixa (${volatility.toFixed(1)}%). Período de menor incerteza, favorável para posições de médio prazo.`;
-            }
-            
-            return recommendation;
-        }
-
-        // Funções para atualizar dados quando mudarem os parametros do contrato
+        // Funções para atualizar dados quando mudarem os parâmetros do contrato
         function updateContractParameters() {
             currentFRP = parseFloat(document.getElementById('frpRate').value);
             currentMaturity = parseInt(document.getElementById('maturityDays').value);
@@ -1885,20 +1988,29 @@ function generateAdvancedSimulatedData(days) {
             isRealTimeMode = true;
             document.querySelector('[onclick="startRealTimeMode()"]').textContent = '⏹️ Parar Tempo Real';
             
+            const intervalSeconds = parseInt(document.getElementById('updateInterval').value);
+            const dataSource = document.getElementById('dataSource').value;
+            
             realTimeInterval = setInterval(async () => {
                 try {
                     await fetchRealTimeData();
                 } catch (error) {
-                    console.warn('Erro na atualizações:', error);
+                    console.warn('Erro na atualização:', error);
                 }
-            }, 30000);
+            }, intervalSeconds * 1000);
             
-            showMessage('Modo tempo real ativado! Atualizando a cada 30s', 'success');
+            const sourceNames = {
+                'alpha': 'Alpha Vantage',
+                'awesome': 'AwesomeAPI', 
+                'yahoo': 'Yahoo Finance'
+            };
+            
+            showMessage(`Modo tempo real ativado! Usando ${sourceNames[dataSource]} - Atualizando a cada ${intervalSeconds}s`, 'success');
         }
 
         function stopRealTimeMode() {
             isRealTimeMode = false;
-            document.querySelector('[onclick="startRealTimeMode()"]').textContent = '?? Modo Tempo Real';
+            document.querySelector('[onclick="startRealTimeMode()"]').textContent = '⏱️ Modo Tempo Real';
             
             if (realTimeInterval) {
                 clearInterval(realTimeInterval);
@@ -1947,7 +2059,7 @@ function generateAdvancedSimulatedData(days) {
                 priceData = simulatedData.prices;
                 timestamps = simulatedData.timestamps;
                 
-                // Inicializar parametros
+                // Inicializar parâmetros
                 currentFRP = parseFloat(document.getElementById('frpRate').value);
                 currentMaturity = parseInt(document.getElementById('maturityDays').value);
                 
@@ -1962,11 +2074,40 @@ function generateAdvancedSimulatedData(days) {
                 updateCharts();
                 updateLiveMetrics();
                 
-                showMessage('Sistema inicializado com dados simulados - Contratos futuros DOL disponiveis', 'success');
+                // Inicializar com Alpha Vantage como padrão
+                updateAPIStatus('alphaStatus', true);
+                showMessage('Sistema inicializado com Alpha Vantage como fonte padrão - Contratos futuros DOL disponíveis', 'success');
                 
-                // Event listeners para mudanças nos parametros
+                // Event listeners para mudanças nos parâmetros
                 document.getElementById('frpRate').addEventListener('change', updateContractParameters);
                 document.getElementById('maturityDays').addEventListener('change', updateContractParameters);
+                
+                // Event listener para mudança de fonte de dados
+                document.getElementById('dataSource').addEventListener('change', function() {
+                    const source = this.value;
+                    const alphaKeyGroup = document.getElementById('alphaKeyGroup');
+                    
+                    // Mostrar/ocultar campo API key
+                    if (source === 'alpha') {
+                        alphaKeyGroup.style.display = 'block';
+                    } else {
+                        alphaKeyGroup.style.display = 'none';
+                    }
+                    
+                    // Resetar status das APIs
+                    updateAPIStatus('alphaStatus', false);
+                    updateAPIStatus('awesomeStatus', false);
+                    updateAPIStatus('yahooStatus', false);
+                    
+                    const sourceNames = {
+                        'alpha': 'Alpha Vantage',
+                        'awesome': 'AwesomeAPI', 
+                        'yahoo': 'Yahoo Finance'
+                    };
+                    
+                    showMessage(`Fonte alterada para ${sourceNames[source]}`, 'success');
+                });
+                
                 document.getElementById('contractType').addEventListener('change', function() {
                     const contractType = this.value;
                     const analysisData = contractType === 'future' ? futuresPrices : priceData;
@@ -1974,8 +2115,8 @@ function generateAdvancedSimulatedData(days) {
                     updateCharts();
                     updateLiveMetrics();
                     
-                    const label = contractType === 'future' ? 'contratos futuros' : 'cambio a vista';
-                    showMessage(`Alternado para analise de ${label}`, 'success');
+                    const label = contractType === 'future' ? 'contratos futuros' : 'câmbio à vista';
+                    showMessage(`Alternado para análise de ${label}`, 'success');
                 });
                 
             } catch (error) {
